@@ -1,0 +1,21 @@
+#!/bin/sh
+# gh wrapper installed by ghp: inside a repo linked with `ghp link`, gh runs as that repo's account,
+# the same account git uses there. Everywhere else it is plain gh.
+self=$(cd "$(dirname "$0")" && pwd)/gh
+real=
+IFS=:
+for d in $PATH; do [ -x "$d/gh" ] && [ "$d/gh" != "$self" ] && { real=$d/gh; break; }; done
+unset IFS
+[ -n "$real" ] || { echo "ghp: real gh not found in PATH" >&2; exit 127; }
+
+case ${GHP_NO_WRAP:+skip}$1 in
+skip*|auth) ;;  # GHP_NO_WRAP=1 opts out; auth is left alone (`gh auth switch` refuses with GH_TOKEN set)
+*)
+  acct=$(git config --local ghp.account 2>/dev/null)
+  if [ -n "$acct" ]; then
+    GH_TOKEN=$("$real" auth token -h github.com --user "$acct") || exit
+    export GH_TOKEN
+  fi
+  ;;
+esac
+exec "$real" "$@"
