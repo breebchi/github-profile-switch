@@ -65,5 +65,14 @@ work-login  you@company.com  Your Name
 
 ## Uninstall
 
-Run `ghp unlink` in each linked repo, delete the `ghp` lines from `~/.zshrc` / `~/.bashrc`, and
-remove `~/.config/ghp`.
+```sh
+sh uninstall.sh
+```
+
+It removes the `ghp` line from `~/.zshrc` / `~/.bashrc` (saving the old file as e.g. `~/.zshrc.before-ghp-uninstall-20261012-143000`) and deletes
+`~/.config/ghp`, which holds the script, the `gh` wrapper and the accounts file. It then lists the
+repos you linked and asks whether to unlink them. If you keep them, they go on working with plain
+`gh`, using the same account, name and email. `gh` and its logged-in accounts are not touched.
+
+If you just delete `~/.config/ghp` instead, nothing breaks: new terminals start normally and linked
+repos keep working. Only the line in your rc file and the repo settings stay behind.

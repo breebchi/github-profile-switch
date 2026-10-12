@@ -39,7 +39,7 @@ _ghp_export() {
 }
 
 ghp() {
-  local u token name email dir gh_bin key
+  local u token name email dir gh_bin key git_dir reg=$HOME/.config/ghp/linked
   case $1 in
   link)
     dir=${2:-.}
@@ -57,6 +57,9 @@ ghp() {
     git -C "$dir" config --local --unset-all "$key" 2>/dev/null
     git -C "$dir" config --local --add "$key" ''  # drop helpers inherited from global config
     git -C "$dir" config --local --add "$key" "!GH_TOKEN=\$('$gh_bin' auth token -h github.com --user $u) '$gh_bin' auth git-credential"
+    # remember the repo (its shared .git dir, so worktrees count once) for uninstall.sh
+    git_dir=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir)
+    grep -qxF "$git_dir" "$reg" 2>/dev/null || echo "$git_dir" >> "$reg"
     echo "$(git -C "$dir" rev-parse --show-toplevel) → $u <$email>"
     _ghp_last_pwd=; _ghp_auto
     ;;
@@ -66,6 +69,8 @@ ghp() {
     for key in ghp.account user.name user.email credential.https://github.com.helper; do
       git -C "$dir" config --local --unset-all "$key"
     done
+    git_dir=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir)
+    [ -f "$reg" ] && { grep -vxF "$git_dir" "$reg" > "$reg.tmp"; mv "$reg.tmp" "$reg"; }
     echo "$(git -C "$dir" rev-parse --show-toplevel) unlinked"
     _ghp_last_pwd=; _ghp_auto
     ;;
