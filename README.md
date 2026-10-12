@@ -76,3 +76,7 @@ repos you linked and asks whether to unlink them. If you keep them, they go on w
 
 If you just delete `~/.config/ghp` instead, nothing breaks: new terminals start normally and linked
 repos keep working. Only the line in your rc file and the repo settings stay behind.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
